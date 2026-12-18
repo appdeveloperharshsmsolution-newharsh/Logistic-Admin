@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Form shell: handles submit, shows a toast, then navigates.
- * Replace the simulated delay in `onSubmit` with a real API call.
+ * `onSubmit` saves the data; if it throws, its message is shown and the form stays open.
+ * It may return a path to go to instead of `redirectTo` (e.g. the page of a record just created).
+ * Forms without `onSubmit` still use a simulated delay until they are connected to the API.
  */
 export function FormShell({
   children,
@@ -22,28 +24,46 @@ export function FormShell({
   cancelHref?: string;
   successMessage?: string;
   redirectTo?: string;
-  onSubmit?: (data: Record<string, FormDataEntryValue>) => void | Promise<void>;
+  onSubmit?: (data: Record<string, FormDataEntryValue>) => void | string | Promise<void | string>;
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
 
   const handle = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
+    setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    await (onSubmit ? onSubmit(data) : new Promise((r) => setTimeout(r, 500)));
+    let next: void | string;
+    try {
+      next = await (onSubmit ? onSubmit(data) : new Promise<void>((r) => setTimeout(r, 500)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save. Try again.");
+      setSaving(false);
+      return;
+    }
     setSaving(false);
     setDone(true);
     setTimeout(() => {
       setDone(false);
-      if (redirectTo) router.push(redirectTo);
+      const target = next || redirectTo;
+      if (target) {
+        router.push(target);
+        router.refresh(); // pages that read from the API show the saved data
+      }
     }, 900);
   };
 
   return (
     <form onSubmit={handle} className="space-y-6">
       {children}
+      {error && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
       <div className="flex items-center justify-end gap-2">
         {cancelHref && (
           <button type="button" className="btn-secondary" onClick={() => router.push(cancelHref)}>

@@ -6,7 +6,25 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, Menu, Search, Settings, Truck, UserRound, X } from "lucide-react";
 import { navGroups } from "@/lib/nav";
 import { notifications } from "@/lib/data";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+interface Me {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+function useMe() {
+  const [me, setMe] = useState<Me | null>(null);
+  useEffect(() => {
+    api<Me>("/auth/me").then(setMe).catch(() => {}); // a 401 already redirects to /login
+  }, []);
+  return me;
+}
+
+const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
 /** Longest nav href that prefixes the current path wins, so /users/roles doesn't also light up /users. */
 function useActiveHref() {
@@ -92,6 +110,13 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
   const notifRef = useClickOutside(() => setOpenNotif(false));
   const userRef = useClickOutside(() => setOpenUser(false));
   const unread = notifications.filter((n) => !n.read);
+  const me = useMe();
+
+  const signOut = async () => {
+    await api("/auth/logout", { method: "POST" }).catch(() => {});
+    router.replace("/login");
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
@@ -138,10 +163,10 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 
         <div className="relative" ref={userRef}>
           <button className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100" onClick={() => setOpenUser(!openUser)}>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">AD</span>
-            <span className="hidden text-left sm:block">
-              <span className="block text-sm font-medium text-slate-900">Anita Desai</span>
-              <span className="block text-xs text-slate-500">Super Admin</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">{me ? initials(me.name) : ""}</span>
+            <span className="hidden min-w-24 text-left sm:block">
+              <span className="block text-sm font-medium text-slate-900">{me?.name ?? "…"}</span>
+              <span className="block text-xs text-slate-500">{me?.role ?? ""}</span>
             </span>
             <ChevronDown className="h-4 w-4 text-slate-400" />
           </button>
@@ -153,7 +178,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
               <Link href="/settings/general" onClick={() => setOpenUser(false)} className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
                 <Settings className="h-4 w-4" /> Settings
               </Link>
-              <button onClick={() => router.push("/login")} className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2 text-left text-sm text-red-600 hover:bg-slate-50">
+              <button onClick={signOut} className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2 text-left text-sm text-red-600 hover:bg-slate-50">
                 <LogOut className="h-4 w-4" /> Sign out
               </button>
             </div>

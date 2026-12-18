@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { api, errorMessage } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     if (!fd.get("email") || !fd.get("password")) {
@@ -20,8 +21,16 @@ export default function LoginPage() {
     }
     setError("");
     setLoading(true);
-    // TODO: replace with real auth API call
-    setTimeout(() => router.push("/dashboard"), 600);
+    try {
+      await api("/auth/login", { body: { email: fd.get("email"), password: fd.get("password"), remember: fd.get("remember") === "on" } });
+      // Only follow local paths, so a crafted ?next= link cannot send people to another site.
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError(errorMessage(err));
+      setLoading(false);
+    }
   };
 
   return (

@@ -18,10 +18,11 @@ export interface Vehicle {
   fuelType: string;
   status: VehicleStatus;
   odometerKm: number;
-  driverId?: string;
+  driverId?: string | null;
   insuranceExpiry: string;
-  fitnessExpiry: string;
-  vin: string;
+  fitnessExpiry?: string | null;
+  vin?: string | null;
+  notes?: string | null;
 }
 
 export interface Driver {

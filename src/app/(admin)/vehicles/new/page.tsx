@@ -1,9 +1,13 @@
 import { PageHeader } from "@/components/ui";
+import type { Page } from "@/lib/api";
+import { serverApi } from "@/lib/api-server";
+import type { Driver } from "@/lib/types";
 import { VehicleForm } from "../vehicle-form";
 
 export const metadata = { title: "Add Vehicle" };
 
-export default function AddVehiclePage() {
+export default async function AddVehiclePage() {
+  const drivers = await serverApi<Page<Driver>>("/drivers?limit=500&sort=name");
   return (
     <>
       <PageHeader
@@ -11,7 +15,7 @@ export default function AddVehiclePage() {
         description="Register a new vehicle in the fleet"
         breadcrumbs={[{ label: "Vehicles", href: "/vehicles" }, { label: "Add Vehicle" }]}
       />
-      <VehicleForm />
+      <VehicleForm drivers={drivers.data} />
     </>
   );
 }
