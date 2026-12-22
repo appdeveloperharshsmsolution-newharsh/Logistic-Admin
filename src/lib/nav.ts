@@ -1,6 +1,6 @@
 import {
-  BarChart3, Bell, CreditCard, FileText, Fuel, LayoutDashboard, MapPin, Navigation,
-  Receipt, Route as RouteIcon, Send, Settings, ShieldCheck, Truck, UserRound, Users, Wrench,
+  BarChart3, Bell, Contact, CreditCard, FileText, Fuel, LayoutDashboard, MapPin, Navigation, Package,
+  Receipt, Route as RouteIcon, Send, Settings, ShieldCheck, Truck, UserRound, Users, Wallet, Wrench,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,6 +34,14 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
       { label: "Trips", href: "/trips", icon: Navigation, children: [{ label: "All Trips", href: "/trips" }, { label: "Trip History", href: "/trips/history" }] },
       { label: "Dispatch", href: "/dispatch", icon: Send },
       { label: "Routes", href: "/routes", icon: RouteIcon },
+    ],
+  },
+  {
+    title: "Mobile App",
+    items: [
+      { label: "Shipments", href: "/shipments", icon: Package },
+      { label: "Customers", href: "/customers", icon: Contact },
+      { label: "Driver Payouts", href: "/payouts", icon: Wallet },
     ],
   },
   {

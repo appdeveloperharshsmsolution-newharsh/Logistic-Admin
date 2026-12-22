@@ -114,11 +114,11 @@ const badgeColors: Record<string, string> = {
   // green
   Active: "green", Available: "green", Delivered: "green", Completed: "green", Paid: "green", Approved: "green", success: "green",
   // blue
-  "In Transit": "blue", "On Trip": "blue", Dispatched: "blue", Sent: "blue", "In Progress": "blue", info: "blue",
+  "In Transit": "blue", "Picked Up": "blue", "Out for Delivery": "blue", "On Trip": "blue", Dispatched: "blue", Sent: "blue", "In Progress": "blue", info: "blue",
   // amber
-  "In Maintenance": "amber", Scheduled: "amber", Pending: "amber", Assigned: "amber", "Partially Paid": "amber", Delayed: "amber", warning: "amber", High: "amber",
+  "In Maintenance": "amber", Scheduled: "amber", Pending: "amber", Assigned: "amber", "Partially Paid": "amber", Processing: "amber", Delayed: "amber", warning: "amber", High: "amber",
   // red
-  Overdue: "red", Failed: "red", Cancelled: "red", Suspended: "red", Rejected: "red", alert: "red", Urgent: "red",
+  Overdue: "red", Failed: "red", Cancelled: "red", Suspended: "red", Blocked: "red", Rejected: "red", alert: "red", Urgent: "red",
   // slate
   Idle: "slate", Inactive: "slate", "Off Duty": "slate", Draft: "slate", Refunded: "slate", Low: "slate", Normal: "slate",
 };

@@ -114,7 +114,7 @@ export const users: User[] = [
 
 export const permissionModules = [
   "Dashboard", "Vehicles", "Drivers", "Trips", "Dispatch", "Routes", "Tracking", "Fuel",
-  "Maintenance", "Expenses", "Invoices", "Payments", "Reports", "Users", "Settings",
+  "Maintenance", "Expenses", "Invoices", "Payments", "Reports", "Users", "Settings", "Shipments",
 ] as const;
 
 const all = ["view", "create", "edit", "delete"] as Array<"view" | "create" | "edit" | "delete">;

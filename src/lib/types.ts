@@ -173,3 +173,96 @@ export interface Role {
   users: number;
   permissions: Record<string, Array<"view" | "create" | "edit" | "delete">>;
 }
+
+// ───────────── Mobile app (LogiX) ─────────────
+export type ShipmentStatus = "Pending" | "Picked Up" | "In Transit" | "Out for Delivery" | "Delivered" | "Cancelled";
+
+export interface ShipmentContact {
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+}
+
+/** A row of the backend's shipment_view. */
+export interface Shipment {
+  id: string;
+  customerId: string;
+  pickup: ShipmentContact;
+  dropoff: ShipmentContact;
+  packageType: string;
+  weightKg: number;
+  vehicleType: "Bike" | "Mini Truck" | "Truck";
+  express: boolean;
+  insurance: boolean;
+  notes?: string | null;
+  distanceKm: number;
+  price: number;
+  discount: number;
+  promoCode?: string | null;
+  paymentMethod: "Wallet" | "UPI" | "Card" | "Cash";
+  driverPay: number;
+  status: ShipmentStatus;
+  driverId?: string | null;
+  acceptedAt?: string | null;
+  deliveredAt?: string | null;
+  eta?: string | null;
+  deliveryOtp: string;
+  rating?: number | null;
+  cancelReason?: string | null;
+  createdAt: string;
+  fromCity: string;
+  toCity: string;
+  customerName: string;
+  customerPhone: string;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  driverVehicle?: string | null;
+}
+
+export interface ShipmentDetail extends Shipment {
+  events: { status: string; note: string; createdAt: string }[];
+  messages: { id: number; sender: "customer" | "driver"; body: string; createdAt: string }[];
+}
+
+export interface ShipmentSummary {
+  unassigned: number;
+  active: number;
+  deliveredToday: number;
+  revenueToday: number;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  company?: string | null;
+  wallet: number;
+  rating: number;
+  status: "Active" | "Blocked";
+  lastLogin?: string | null;
+  createdAt: string;
+  shipments: number;
+  spent: number;
+}
+
+export interface WalletTransaction {
+  id: number;
+  amount: number;
+  kind: "Top-up" | "Payment" | "Refund" | "Adjustment";
+  shipmentId?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface Payout {
+  id: string;
+  driverId: string;
+  amount: number;
+  status: "Processing" | "Paid" | "Failed";
+  createdAt: string;
+  driverName: string;
+  driverPhone: string;
+  bankAccount?: string | null;
+}
